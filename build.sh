@@ -11,6 +11,11 @@ if [[ -z "${THEOS:-}" || ! -d "$THEOS/makefiles" ]]; then
   exit 1
 fi
 
+if [[ ! -x "$THEOS/vendor/dm.pl/dm.pl" ]]; then
+  echo "Theos vendor/dm.pl submodule is missing; initialize the pinned submodule before packaging." >&2
+  exit 1
+fi
+
 MAKE_BIN="$(command -v gmake || command -v make || true)"
 if [[ -z "$MAKE_BIN" ]]; then
   echo "GNU Make is required (install it with Homebrew as 'make')." >&2

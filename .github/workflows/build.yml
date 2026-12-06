@@ -35,6 +35,12 @@ jobs:
           git clone --filter=blob:none https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
           git -C "$RUNNER_TEMP/theos" checkout --detach "$THEOS_COMMIT"
           test "$(git -C "$RUNNER_TEMP/theos" rev-parse HEAD)" = "$THEOS_COMMIT"
+          git -C "$RUNNER_TEMP/theos" submodule update --init -- vendor/dm.pl
+          DM_COMMIT="$(git -C "$RUNNER_TEMP/theos" ls-tree HEAD vendor/dm.pl | awk '{print $3}')"
+          test -n "$DM_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/theos/vendor/dm.pl" rev-parse HEAD)" = "$DM_COMMIT"
+          test -x "$RUNNER_TEMP/theos/vendor/dm.pl/dm.pl"
+          echo "Pinned dm.pl submodule: $DM_COMMIT"
           echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
 
       - name: Compile, package, and verify
