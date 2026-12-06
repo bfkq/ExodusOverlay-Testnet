@@ -556,9 +556,6 @@ decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction
             if (window != self.overlayWindow && !window.hidden && window.rootViewController) return window;
         }
     }
-    for (UIWindow *window in UIApplication.sharedApplication.windows) {
-        if (window != self.overlayWindow && window.isKeyWindow && window.rootViewController) return window;
-    }
     return nil;
 }
 
