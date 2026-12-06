@@ -84,13 +84,19 @@ def main() -> None:
         if architectures != ["arm64"]:
             raise SystemExit(f"Unexpected Mach-O architectures: {architectures}")
         load_header = command("otool", "-hv", str(dylib))
-        if "MH_DYLIB" not in load_header:
-            raise SystemExit("Mach-O file is not marked as a dynamic library")
+        header_line = next(
+            (line for line in load_header.splitlines() if line.lstrip().startswith("MH_MAGIC")),
+            "",
+        )
+        header_fields = header_line.split()
+        file_type = header_fields[4] if len(header_fields) > 4 else ""
+        if file_type not in {"DYLIB", "MH_DYLIB"}:
+            raise SystemExit(f"Mach-O file is not marked as a dynamic library: {file_type or 'unknown'}")
         checks.extend(
             [
                 f"Mach-O: {file_description}",
                 f"Architectures: {' '.join(architectures)}",
-                "Load command type: MH_DYLIB",
+                "Mach-O file type: MH_DYLIB",
             ]
         )
 
