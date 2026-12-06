@@ -11,8 +11,8 @@ if [[ -z "${THEOS:-}" || ! -d "$THEOS/makefiles" ]]; then
   exit 1
 fi
 
-if [[ ! -x "$THEOS/vendor/dm.pl/dm.pl" ]]; then
-  echo "Theos vendor/dm.pl submodule is missing; initialize the pinned submodule before packaging." >&2
+if [[ ! -x "$THEOS/vendor/dm.pl/dm.pl" || ! -d "$THEOS/vendor/include" || ! -d "$THEOS/vendor/lib" ]]; then
+  echo "Theos packaging submodules are missing; initialize the pinned submodules before packaging." >&2
   exit 1
 fi
 

@@ -35,11 +35,17 @@ jobs:
           git clone --filter=blob:none https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
           git -C "$RUNNER_TEMP/theos" checkout --detach "$THEOS_COMMIT"
           test "$(git -C "$RUNNER_TEMP/theos" rev-parse HEAD)" = "$THEOS_COMMIT"
-          git -C "$RUNNER_TEMP/theos" submodule update --init -- vendor/dm.pl
+          git -C "$RUNNER_TEMP/theos" submodule update --init --recursive
+          if git -C "$RUNNER_TEMP/theos" submodule status --recursive | grep -Eq '^[-+U]'; then
+            echo "A pinned Theos submodule is missing or does not match its gitlink." >&2
+            exit 1
+          fi
           DM_COMMIT="$(git -C "$RUNNER_TEMP/theos" ls-tree HEAD vendor/dm.pl | awk '{print $3}')"
           test -n "$DM_COMMIT"
           test "$(git -C "$RUNNER_TEMP/theos/vendor/dm.pl" rev-parse HEAD)" = "$DM_COMMIT"
           test -x "$RUNNER_TEMP/theos/vendor/dm.pl/dm.pl"
+          test -d "$RUNNER_TEMP/theos/vendor/include"
+          test -d "$RUNNER_TEMP/theos/vendor/lib"
           echo "Pinned dm.pl submodule: $DM_COMMIT"
           echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
 
