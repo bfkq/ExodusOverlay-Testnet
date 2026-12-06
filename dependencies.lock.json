@@ -1,0 +1,15 @@
+{
+  "ethers": {
+    "version": "6.15.0",
+    "runtime_bundle": "layout/Library/Frameworks/ExodusOverlay.bundle/wallet-runtime.js",
+    "bundle_sha256": "39a2c2fa4a94091f767da93111d5cf3f565ecd756f041159f20b0ec8f9be29fd",
+    "license_path": "node_modules/ethers/LICENSE.md"
+  },
+  "esbuild": {
+    "version": "0.28.2"
+  },
+  "theos": {
+    "repository": "https://github.com/theos/theos.git",
+    "commit": "8167f59de02fd32cf45b16bfcb1330dfa5c9974c"
+  }
+}

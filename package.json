@@ -1,0 +1,15 @@
+{
+  "name": "exodusoverlay-sepolia-test-wallet",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Pinned browser-side cryptography for the Exodus Sepolia test wallet overlay",
+  "scripts": {
+    "build:web": "esbuild Sources/wallet-entry.js --bundle --minify --format=iife --platform=browser --target=es2020 --tree-shaking=true --legal-comments=none --outfile=layout/Library/Frameworks/ExodusOverlay.bundle/wallet-runtime.js"
+  },
+  "dependencies": {
+    "ethers": "6.15.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

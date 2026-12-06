@@ -1,0 +1,7 @@
+/build-output/
+/build.log
+/packages/
+/node_modules/
+/layout/Library/Frameworks/ExodusOverlay.bundle/wallet-runtime.js
+/layout/Library/Frameworks/ExodusOverlay.bundle/ethers.LICENSE.md
+__pycache__/

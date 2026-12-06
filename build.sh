@@ -1,20 +1,48 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ -z "${THEOS:-}" || ! -d "$THEOS" ]]; then
-  echo "THEOS is not set. Install Theos and set THEOS to its directory first." >&2
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+mkdir -p build-output packages
+exec > >(tee "$ROOT/build.log") 2>&1
+
+if [[ -z "${THEOS:-}" || ! -d "$THEOS/makefiles" ]]; then
+  echo "THEOS must point to a complete Theos checkout." >&2
   exit 1
 fi
 
-mkdir -p layout/Library/Frameworks/ExodusOverlay.bundle
-curl -fL --retry 3 --retry-delay 2 \
-  https://cdn.jsdelivr.net/npm/ethers@6.15.0/dist/ethers.umd.min.js \
-  -o layout/Library/Frameworks/ExodusOverlay.bundle/ethers.umd.min.js
+MAKE_BIN="$(command -v gmake || command -v make || true)"
+if [[ -z "$MAKE_BIN" ]]; then
+  echo "GNU Make is required (install it with Homebrew as 'make')." >&2
+  exit 1
+fi
 
-MAKE_BIN="$(command -v gmake || command -v make)"
+echo "== Install and verify pinned JavaScript dependencies =="
+npm ci --ignore-scripts --no-audit --no-fund
+
+echo "== Build restricted browser wallet bundle =="
+npm run build:web
+cp node_modules/ethers/LICENSE.md layout/Library/Frameworks/ExodusOverlay.bundle/ethers.LICENSE.md
+
+echo "== Compile and package rootless tweak =="
 "$MAKE_BIN" clean
-"$MAKE_BIN" package FINALPACKAGE=1
+find packages -maxdepth 1 -type f -name '*.deb' -delete
+"$MAKE_BIN" package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
-echo
-echo "Build output: $(ls -1t packages/*.deb | head -n 1)"
-echo "This is an IPA-injection payload, not an installable jailbreak package for a stock iPhone."
+shopt -s nullglob
+packages_found=(packages/*.deb)
+if [[ ${#packages_found[@]} -ne 1 ]]; then
+  echo "Expected exactly one .deb, found ${#packages_found[@]}." >&2
+  exit 1
+fi
+
+cp "${packages_found[0]}" build-output/ExodusOverlay.deb
+echo "== Extract and verify package =="
+python3 scripts/verify_package.py \
+  build-output/ExodusOverlay.deb \
+  --output-dir build-output \
+  --report build-output/verification.txt
+
+echo "== Build complete =="
+echo "Package: $ROOT/build-output/ExodusOverlay.deb"
+echo "Mach-O:  $ROOT/build-output/ExodusOverlay.dylib"

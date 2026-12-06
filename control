@@ -1,8 +1,8 @@
 Package: com.venice.exodusoverlay.testnet
 Name: Exodus Testnet Overlay
-Version: 0.1.0
-Architecture: iphoneos-arm
-Description: Clearly labelled Sepolia test wallet overlay for authorized IPA testing. No mainnet support and no recovery phrase import.
-Maintainer: local
-Author: local
+Version: 0.2.0
+Architecture: iphoneos-arm64
+Description: Sepolia-only disposable test wallet overlay for authorized IPA testing. No mainnet support or recovery phrase import.
+Maintainer: ExodusOverlay contributors
+Author: ExodusOverlay contributors
 Section: Tweaks

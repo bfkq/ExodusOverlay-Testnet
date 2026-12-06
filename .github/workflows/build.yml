@@ -1,0 +1,53 @@
+name: Build Exodus Sepolia overlay
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile and verify rootless package
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Install build tools
+        run: brew install make ldid dpkg xz
+
+      - name: Record Apple toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          clang --version
+          node --version
+          npm --version
+
+      - name: Install pinned Theos
+        run: |
+          THEOS_COMMIT="$(python3 -c 'import json; print(json.load(open("dependencies.lock.json"))["theos"]["commit"])')"
+          git clone --filter=blob:none https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git -C "$RUNNER_TEMP/theos" checkout --detach "$THEOS_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/theos" rev-parse HEAD)" = "$THEOS_COMMIT"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+
+      - name: Compile, package, and verify
+        run: bash build.sh
+
+      - name: Upload verified package, library, and logs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ExodusOverlay-Sepolia-${{ github.sha }}
+          path: |
+            build-output/ExodusOverlay.deb
+            build-output/ExodusOverlay.dylib
+            build-output/verification.txt
+            build.log
+          if-no-files-found: error
+          retention-days: 30

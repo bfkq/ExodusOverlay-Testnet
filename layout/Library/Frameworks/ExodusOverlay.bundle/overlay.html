@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="dark">
+  <title>Sepolia Test Wallet</title>
+  <link rel="stylesheet" href="overlay.css">
+  <script defer src="wallet-runtime.js"></script>
+  <script defer src="overlay.js"></script>
+</head>
+<body>
+  <div id="shade" class="shade" aria-hidden="true"></div>
+  <main id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <header class="drag-bar" data-drag-handle>
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="title-group">
+        <p class="eyebrow">PRIVATE TEST WALLET</p>
+        <h1 id="panelTitle">Sepolia</h1>
+      </div>
+      <button id="closeButton" class="icon-button close-button" type="button" aria-label="Lock and close wallet">×</button>
+    </header>
+
+    <div class="warning-banner" role="note">
+      <span class="warning-dot" aria-hidden="true"></span>
+      <span><strong>TESTNET ONLY</strong><br>Sepolia test ETH has no mainnet value.</span>
+    </div>
+
+    <section class="wallet-card" aria-label="Wallet balance">
+      <div class="wallet-controls">
+        <label class="select-wrap">
+          <span>ACCOUNT</span>
+          <select id="accountSelect" aria-label="Account index">
+            <option value="0">Account 1</option>
+            <option value="1">Account 2</option>
+            <option value="2">Account 3</option>
+            <option value="3">Account 4</option>
+            <option value="4">Account 5</option>
+            <option value="5">Account 6</option>
+            <option value="6">Account 7</option>
+            <option value="7">Account 8</option>
+            <option value="8">Account 9</option>
+            <option value="9">Account 10</option>
+          </select>
+        </label>
+        <label class="select-wrap network-wrap">
+          <span>NETWORK</span>
+          <select id="networkSelect" aria-label="Network">
+            <option value="11155111">Sepolia · testnet only</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="balance-heading">
+        <span>TEST ETH BALANCE</span>
+        <button id="refreshButton" class="refresh-button" type="button" aria-label="Refresh balance">↻</button>
+      </div>
+      <div class="balance-line"><strong id="balanceValue">—</strong><span>ETH</span></div>
+      <div class="address-row">
+        <span id="walletAddress" class="address">Wallet locked</span>
+        <button id="copyButton" class="copy-button" type="button" disabled>Copy</button>
+      </div>
+    </section>
+
+    <section class="transfer-section" aria-labelledby="transferTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ON-CHAIN TRANSFER</p>
+          <h2 id="transferTitle">Send test ETH</h2>
+        </div>
+        <span class="network-pill">SEPOLIA</span>
+      </div>
+
+      <label class="field-label" for="recipientInput">RECIPIENT ADDRESS</label>
+      <input id="recipientInput" class="text-field" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…" disabled>
+
+      <div class="amount-heading">
+        <label class="field-label" for="amountInput">AMOUNT</label>
+        <button id="maxButton" class="max-button" type="button" disabled>MAX</button>
+      </div>
+      <div class="amount-field-wrap">
+        <input id="amountInput" class="text-field amount-field" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" disabled>
+        <span>ETH</span>
+      </div>
+
+      <button id="reviewButton" class="primary-button" type="button" disabled>
+        <span class="button-label">Review transaction</span>
+        <span class="button-spinner" aria-hidden="true"></span>
+        <span class="button-arrow" aria-hidden="true">→</span>
+      </button>
+      <p id="statusMessage" class="status-message" role="status" aria-live="polite">Unlocking device-only wallet…</p>
+    </section>
+
+    <footer class="panel-footer">
+      <span class="lock-icon" aria-hidden="true">◆</span>
+      <span>Wallet key stays on this device</span>
+      <span class="footer-divider">·</span>
+      <span>Review every transfer</span>
+    </footer>
+  </main>
+
+  <section id="reviewScreen" class="review-screen" role="dialog" aria-modal="true" aria-labelledby="reviewTitle" hidden>
+    <div class="review-card">
+      <div class="review-topline"><span class="network-pill">SEPOLIA TESTNET</span><button id="cancelReviewTop" class="icon-button" type="button" aria-label="Cancel review">×</button></div>
+      <p class="eyebrow">FINAL CHECK</p>
+      <h2 id="reviewTitle">Review transfer</h2>
+      <p class="review-copy">Check these details. Device authentication is required before local signing and broadcast.</p>
+      <div class="review-amount"><strong id="reviewAmount">—</strong><span>ETH</span></div>
+      <dl class="review-details">
+        <div><dt>To</dt><dd id="reviewRecipient">—</dd></div>
+        <div><dt>Network</dt><dd>Ethereum Sepolia</dd></div>
+        <div><dt>Estimated fee</dt><dd id="reviewFee">—</dd></div>
+        <div><dt>Total</dt><dd id="reviewTotal">—</dd></div>
+      </dl>
+      <p id="reviewError" class="review-error" role="alert" hidden></p>
+      <button id="confirmButton" class="primary-button confirm-button" type="button">
+        <span class="button-label">Authenticate &amp; send</span>
+        <span class="button-spinner" aria-hidden="true"></span>
+        <span class="button-arrow" aria-hidden="true">→</span>
+      </button>
+      <button id="cancelReviewButton" class="secondary-button" type="button">Cancel</button>
+      <p class="review-footnote">Cancelling authentication leaves the transaction unsent.</p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
